@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year 2027</title>
+<meta name="claude:search" content="A small pixel art New Year 2027 game for a friend. In a retro computer room you chat, feed a cat and light fireworks to unlock a letter.">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#3d1f4e;--berry:#c93a72;--cream:#fff6e8;--butter:#ffd867}
+body{margin:0;position:fixed;inset:0;overflow:hidden;font:16px/1.5 DotGothic16,monospace;color:var(--plum);background:#7a5596}
+button{font:inherit;color:inherit;cursor:pointer}
+canvas{image-rendering:pixelated}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#bg{position:fixed;inset:0;width:100%;height:100%}
+nav{position:relative;display:flex;justify-content:space-around;max-width:420px;margin:auto;padding-top:14px}
+nav button{background:none;border:0;padding:0;width:76px;color:var(--cream);text-shadow:2px 2px 0 var(--plum)}
+nav canvas{display:block;width:44px;height:44px;margin:0 auto 6px;padding:6px;background:var(--cream);box-shadow:0 0 0 3px var(--plum),4px 4px 0 3px #0005}
+.win{position:fixed;left:18px;right:18px;top:106px;max-width:380px;max-height:calc(100% - 180px);margin:auto;height:max-content;display:flex;flex-direction:column;background:var(--cream);box-shadow:0 0 0 3px var(--cream),0 0 0 6px var(--plum),8px 8px 0 6px #0005;z-index:2}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--berry);color:var(--cream);padding:4px 5px 4px 10px;border-bottom:3px solid var(--plum);touch-action:none;cursor:grab}
+.x{width:28px;height:26px;padding:0;border:0;background:var(--butter);color:var(--plum);box-shadow:inset -3px -3px 0 #0003}
+.in{overflow:auto;padding:12px}
+.btn{display:block;width:100%;border:3px solid var(--plum);background:#ffb3d1;padding:8px;margin-top:8px;box-shadow:inset -4px -4px 0 #0002}
+.btn:active{transform:translate(2px,2px)}
+.msg{width:fit-content;max-width:85%;border:3px solid var(--plum);padding:4px 10px;margin:0 0 9px;background:#fff}
+.me{margin-left:auto;background:var(--butter)}
+#pet{display:block;width:168px;height:156px;margin:6px auto}
+.hop{animation:hop .45s steps(3)}
+@keyframes hop{50%{transform:translateY(-18px)}}
+#sky{display:block;width:100%;background:#1d1640;border:3px solid var(--plum);box-sizing:border-box;touch-action:none}
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:var(--cream);border-top:4px solid var(--plum);z-index:3}
+#mute{border:2px solid var(--plum);background:none;padding:2px 8px}
+#cathit{position:fixed;z-index:1;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+#pet{cursor:pointer}
+.love{position:fixed;z-index:5;pointer-events:none;white-space:nowrap;font-size:22px;color:#ffb3d1;text-shadow:2px 2px 0 var(--plum);animation:rise 1.5s ease-out forwards}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
+#note{top:16px;max-height:calc(100% - 82px)}
+#toast{position:fixed;left:24px;right:24px;bottom:62px;max-width:340px;margin:auto;padding:8px 12px;text-align:center;background:var(--butter);box-shadow:0 0 0 3px var(--plum),6px 6px 0 3px #0005;z-index:4;pointer-events:none}
+#boot{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;background:var(--plum);color:var(--cream)}
+#boot canvas{width:168px;height:156px}
+#boot .btn{width:190px;color:var(--plum);border-color:var(--cream)}
+</style>
+<canvas id="bg" aria-hidden="true"></canvas>
+<nav>
+ <button data-w="chat"><canvas data-icon="chat"></canvas>chat</button>
+ <button data-w="snack"><canvas data-icon="fish"></canvas>snack</button>
+ <button data-w="fire"><canvas data-icon="spark"></canvas>sky</button>
+ <button data-w="note"><canvas data-icon="lock" id="ni"></canvas>letter</button>
+</nav>
+<section class="win" id="chat" hidden><div class="bar"><b>chat: K</b><button class="x" aria-label="Close">x</button></div><div class="in"><div id="log" aria-live="polite"></div><div id="replies"></div></div></section>
+<section class="win" id="snack" hidden><div class="bar"><b>cat.pet</b><button class="x" aria-label="Close">x</button></div><div class="in" style="text-align:center"><canvas id="pet" role="button" tabindex="0" aria-label="Pet the cat"></canvas><div id="petsay">he looks hungry... (tap him to pet)</div><button class="btn" id="feed">give a fish (0/3)</button></div></section>
+<section class="win" id="fire" hidden><div class="bar"><b>midnight.sky</b><button class="x" aria-label="Close">x</button></div><div class="in" style="text-align:center"><canvas id="sky" width="110" height="90" aria-label="Tap to launch a firework"></canvas><div id="firesay">tap the sky (0/5)</div></div></section>
+<section class="win" id="note" hidden><div class="bar"><b>for_you.txt</b><button class="x" aria-label="Close">x</button></div><div class="in" id="body"></div></section>
+<button id="cathit" aria-label="Pet the cat"></button>
+<div id="toast" role="status" hidden></div>
+<footer><span id="hearts">♡♡♡</span><button id="mute">sound: on</button><span>01/01/2027</span></footer>
+<div id="boot"><canvas id="bootpet"></canvas><div style="font-size:1.5rem">HAPPY NEW YEAR 2027</div><div id="who"></div><button class="btn" id="go">START</button></div>
+<script>
+// ===== EDIT THESE =====
+const NAME = "brochacho";
+const FROM = "Invidia";
+const CHAT = [ // [your message, [her reply choices]]
+ ["psst. are you awake?", ["yes, why?", "who's this lol"]],
+ ["it's me Invidia. HAPPY NEW YEAR, " + NAME + "!!", ["happy new year!!", "HNYY!!"]],
+ ["I made you a little interactive message. the cat is hungry and the sky is too quiet. mind helping me?", ["leave it to me!", "only for the cat"]]
+];
+const LETTER = [
+ "Hello, sorry if I made you wait this long just to read my message. I wanted to put a little more effort than my last message I gave to you on your birthday.",
+ "I hope you know that every piece of advice and motivation you gave means more than words could ever explain. Your presence alone made unbearable days somewhat bearable. I hope you always know that.",
+ "Honestly, I don't think I have enough words to properly express how much your message means to me. Reading everything you said made me realize just how fortunate I am to have crossed paths with someone like you. Sometimes, we don't even realize how much the little things we do can mean to someone else, and I hope you know that you've done the same for me.",
+ "I'm grateful for every conversation, every laugh, every random thought we shared, and even the simplest moments that might not seem like much at first. They've all become little things I genuinely appreciate and look back on fondly.",
+ "I may not always know how to express it, and I might not be the best at putting my thoughts into words, but please know that I appreciate you more than I could ever properly explain. I'm glad that, in some way, we got to be part of each other's days and make things a little lighter along the way.",
+ "I sincerely hope this year treats you kindly, too. I hope you get to experience the same warmth, patience, and happiness that you've given to the people around you. You deserve to have people who appreciate you just as much as you appreciate them.",
+ "Thank you for being here, for being yourself, and for making more of a difference in my life than you probably realize.",
+ "Here's to another year of making memories. Happy New Year! Ｏ(≧∇≦)Ｏ",
+ "- " + FROM
+];
+// ======================
+const $=id=>document.getElementById(id);
+const C={o:"#3d1f4e",w:"#fff6e8",p:"#ff8fbc",r:"#d9365f",y:"#ffd867",g:"#5fae6b",f:"#f3d3c8",k:"#2a1820",P:"#c9447a",W:"#ffffff",n:"#f29b4b",d:"#5a3a4a",t:"#4fb3ad",b:"#8fd0f0"};
+const ART={
+ cat:[".oo.......oo..",".ono.....odo..",".onpooooopdo..",".onnnwwwdddo..",".onkwwwwwkdo..",".owwwwpwwwwo..","..owwwwwwwo...","...ottttto....","..owwwywnno.oo","..oddwwwnnoono","..oddwowwwoddo","..owwwowwwooo.","...ooooooooo.."],
+ chat:["............",".oooooooooo.","owwwwwwwwwwo","owwwwwwwwwwo","owrrwrrwrrwo","owwwwwwwwwwo","owwwwwwwwwwo",".oooowwoooo.","....owwo....","....owo.....","....oo......","............"],
+ fish:["............","............","....oooo....","..oobbbbo.oo",".obbbbbbbobo","obkbbbbbbbbo","obbbbbbbbbbo",".obbbbbbbobo","..oobbbbo.oo","....oooo....","............","............"],
+ spark:[".....y......",".r...y...r..","..r..y..r...","...r...r....","............","yyy..p..yyy.","............","...r...r....","..r..y..r...",".r...y...r..",".....y......","............"],
+ lock:["............","....oooo....","...o....o...","...o....o...","..oooooooo..","..oyyyyyyo..","..oyyooyyo..","..oyyooyyo..","..oyyyyyyo..","..oooooooo..","............","............"],
+ mail:["............","............","oooooooooooo","oowwwwwwwwoo","owowwwwwwowo","owworrwrrwwo","owwwrrrrrwwo","owwwwrrrwwwo","owwwwwrwwwwo","owwwwwwwwwwo","oooooooooooo","............"]
+};
+function pix(g,rows,X=0,Y=0,s=1){rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(C[ch]){g.fillStyle=C[ch];g.fillRect(X+i*s,Y+j*s,s,s)}}))}
+function paint(cv,name){cv.width=ART[name][0].length;cv.height=ART[name].length;pix(cv.getContext("2d"),ART[name])}
+document.querySelectorAll("[data-icon]").forEach(c=>paint(c,c.dataset.icon));
+paint($("pet"),"cat");paint($("bootpet"),"cat");
+$("who").textContent="a little interactive message for "+NAME;
+
+let ac,muted=false;
+function beep(f=660,d=.06,wait=0){if(muted)return;try{ac??=new AudioContext();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+wait;o.type="square";o.frequency.value=f;v.gain.value=.025;o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+$("mute").onclick=e=>{muted=!muted;e.target.textContent="sound: "+(muted?"off":"on")};
+
+let tt;function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,2600)}
+const done={chat:false,snack:false,fire:false},count=()=>Object.values(done).filter(Boolean).length;
+function complete(k){if(done[k])return;done[k]=true;const n=count();$("hearts").textContent="♥".repeat(n)+"♡".repeat(3-n);[523,659,784].forEach((f,i)=>beep(f,.1,i*.1));
+ if(n<3)toast("heart collected! "+(3-n)+" to go");else{paint($("ni"),"mail");toast("new file received: for_you.txt")}}
+
+let typed=false;
+function open(id){if(id==="note"&&count()<3){beep(160,.15);toast("locked. collect 3 hearts: chat, snack, sky");return}
+ document.querySelectorAll(".win").forEach(w=>{w.hidden=w.id!==id;w.style.transform="";w.dataset.x=w.dataset.y=0});
+ if(id==="note"&&!typed){typed=true;write()}}
+document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{beep();open(b.dataset.w)});
+document.querySelectorAll(".x").forEach(b=>b.onclick=()=>{beep(440);b.closest(".win").hidden=true});
+document.querySelectorAll(".bar").forEach(bar=>{let sx,sy,on=false;const w=bar.parentElement;
+ bar.onpointerdown=e=>{if(e.target.closest(".x"))return;on=true;sx=e.clientX-(+w.dataset.x||0);sy=e.clientY-(+w.dataset.y||0);bar.setPointerCapture(e.pointerId)};
+ bar.onpointermove=e=>{if(!on)return;const x=Math.max(-150,Math.min(150,e.clientX-sx)),y=Math.max(-60,Math.min(innerHeight-220,e.clientY-sy));w.dataset.x=x;w.dataset.y=y;w.style.transform=`translate(${x}px,${y}px)`};
+ bar.onpointerup=bar.onpointercancel=()=>on=false});
+
+// chat
+let step=0,started=false;
+function add(text,cls){const p=document.createElement("div");p.className="msg "+(cls||"");p.textContent=text;$("log").append(p);const s=$("log").parentElement;s.scrollTop=s.scrollHeight;return p}
+function ask(){const t=add("typing...");setTimeout(()=>{t.remove();beep(880,.05);
+ if(step>=CHAT.length){add("yay. collect all 3 hearts and you'll get something ♡");complete("chat");return}
+ add(CHAT[step][0]);for(const r of CHAT[step][1]){const b=document.createElement("button");b.className="btn";b.textContent=r;b.onclick=()=>{beep();$("replies").textContent="";add(r,"me");step++;ask()};$("replies").append(b)}
+ const s=$("log").parentElement;s.scrollTop=s.scrollHeight},700)}
+document.querySelector('[data-w="chat"]').addEventListener("click",()=>{if(!started){started=true;ask()}});
+
+// petting: a purr made from soft pulses, about 25 a second, over two breaths
+ART.happy=ART.cat.map((row,i)=>i===4?".onkkwwwkkdo..":row);
+let purrUntil=0,calmTimer;
+function purr(ctx){const len=ctx.sampleRate*2.4|0,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++){const t=i/ctx.sampleRate,pulse=Math.max(0,Math.sin(t*157))**2,breath=Math.sin(Math.PI*(t%1.2)/1.2);
+  d[i]=((Math.random()*2-1)*.6+Math.sin(t*628)*.25+Math.sin(t*1256)*.15)*pulse*breath}
+ const src=ctx.createBufferSource(),low=ctx.createBiquadFilter(),v=ctx.createGain();src.buffer=buf;low.type="lowpass";low.frequency.value=700;v.gain.value=.7;
+ src.connect(low).connect(v).connect(ctx.destination);src.start()}
+function float(text,x,y){const e=document.createElement("span");e.className="love";e.textContent=text;e.style.left=x+"px";e.style.top=y+"px";e.onanimationend=()=>e.remove();document.body.append(e)}
+function pet(el){const r=el.getBoundingClientRect(),now=Date.now();
+ if(now>=purrUntil){purrUntil=now+2400;float("purrr~",r.left+r.width/2-34,r.top-8);if(!muted)try{ac??=new AudioContext();ac.resume();purr(ac)}catch{}}
+ for(let i=0;i<3;i++)float("♥",r.left+Math.random()*(r.width-16),r.top+8+Math.random()*24);
+ paint($("pet"),"happy");$("petsay").textContent="purrrr~ ♡";clearTimeout(calmTimer);calmTimer=setTimeout(()=>paint($("pet"),"cat"),purrUntil-now)}
+$("cathit").onclick=e=>pet(e.currentTarget);
+$("pet").onclick=e=>pet(e.currentTarget);
+$("pet").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pet(e.currentTarget)}};
+
+// snack
+let fed=0;
+$("feed").onclick=()=>{if(fed>=3){pet($("pet"));return}fed++;beep(300+fed*120,.09);const p=$("pet");p.classList.remove("hop");void p.offsetWidth;p.classList.add("hop");
+ $("petsay").textContent=["nom!","mmm. one more?","so full. so happy ♡"][Math.min(fed,3)-1];
+ $("feed").textContent=fed<3?`give a fish (${fed}/3)`:"pat the cat ♡";if(fed>=3)complete("snack")};
+
+// fireworks window
+const sk=$("sky").getContext("2d");let sparks=[],shots=0;
+function boom(list,x,y,n=34){const col=["#ff8fbc","#ffd867","#9fe0ff","#c9a6ff","#ff6b6b"][Math.random()*5|0];for(let i=0;i<n;i++){const a=i/n*6.283,v=i%2?1.1:.6;list.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:40,col})}}
+function step2(list,g){for(const p of list){p.x+=p.vx;p.y+=p.vy;p.vy+=.012;p.vx*=.97;p.vy*=.97;p.l--;if(p.l>8||p.l%2){g.fillStyle=p.col;g.fillRect(p.x|0,p.y|0,1,1)}}return list.filter(p=>p.l>0)}
+$("sky").onpointerdown=e=>{const r=e.target.getBoundingClientRect();boom(sparks,(e.clientX-r.left)/r.width*110,(e.clientY-r.top)/r.height*90);beep(200,.08);beep(990,.12,.08);
+ shots++;$("firesay").textContent=shots<5?`tap the sky (${shots}/5)`:"so pretty ♡";if(shots>=5)complete("fire")};
+
+// letter, typed out
+let skip=false;$("body").onclick=()=>skip=true;
+async function write(){const box=$("body"),hint=document.createElement("div");hint.textContent="(tap to show it all)";hint.style.cssText="font-size:.8rem;opacity:.65;text-align:center;margin-bottom:10px";box.append(hint);
+ for(const t of LETTER){const p=document.createElement("p");p.style.margin="0 0 12px";box.append(p);
+  for(let i=1;i<=t.length&&!skip;i++){const follow=box.scrollHeight-box.scrollTop-box.clientHeight<40;p.textContent=t.slice(0,i);if(follow)box.scrollTop=box.scrollHeight;await new Promise(r=>setTimeout(r,24))}
+  p.textContent=t}
+ hint.remove();if(skip)box.scrollTop=0}
+
+// pixel room wallpaper
+const bg=$("bg"),g=bg.getContext("2d"),back=document.createElement("canvas");let W,H,win,room=[],wait=60;
+const box=(c,col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x|0,y|0,w|0,h|0)};
+function build(){W=bg.width=back.width=Math.ceil(innerWidth/3);H=bg.height=back.height=Math.ceil(innerHeight/3);const b=back.getContext("2d");
+ box(b,"#7a5596",0,0,W,H);for(let y=4;y<H;y+=10)for(let x=(y%20<10?3:8);x<W;x+=10){box(b,"#9470ae",x,y,1,3);box(b,"#9470ae",x-1,y+1,3,1)}
+ const ww=Math.min(W-20,150),x=(W-ww)/2|0,y=H*.25|0,h=H*.38|0;win={x,y,w:ww,h};
+ box(b,C.o,x-5,y-5,ww+10,h+10);box(b,C.w,x-3,y-3,ww+6,h+6);
+ const sky=["#1d1640","#2b1f57","#45296b","#6b3578","#a24a80"],bh=h/sky.length;
+ sky.forEach((col,i)=>{box(b,col,x,y+i*bh,ww,bh+1);if(i)for(let X=0;X<ww;X+=2){box(b,col,x+X,y+i*bh-1,1,1);box(b,col,x+X+1,y+i*bh-2,1,1)}});
+ for(let i=0;i<40;i++)box(b,"#fff6e8",x+(i*37%ww),y+(i*53%(h*.6)),1,1);
+ const mx=x+ww-20,my=y+12;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)if(i*i+j*j<38&&(i+3)*(i+3)+(j+2)*(j+2)>24)box(b,"#ffeeb0",mx+i,my+j,1,1);
+ for(let X=0;X<ww;X++){const top=y+h-12-Math.round(4*Math.sin(X/14)+2*Math.sin(X/5));box(b,"#1c1030",x+X,top,1,y+h-top);if(X%11===4)box(b,C.y,x+X,y+h-6,1,2)}
+ const sy=y+h+18;box(b,C.o,x,sy,ww*.62,3);const cols=["#d9365f","#ffd867","#7fc4c0","#ff8fbc","#c9a6ff","#fff6e8"];
+ for(let i=0,X=x+3;X<x+ww*.62-6;i++){const bw=3+i%3,bht=9+(i*5%6);box(b,C.o,X-1,sy-bht-1,bw+2,bht+1);box(b,cols[i%6],X,sy-bht,bw,bht);box(b,C.o,X,sy-bht+2,bw,1);X+=bw+1}
+ const fy=H-42;box(b,"#b9785f",0,fy,W,42);box(b,C.o,0,fy,W,2);for(let Y=fy+8;Y<H;Y+=8){box(b,"#9d604c",0,Y,W,1);for(let X=(Y*7)%30;X<W;X+=30)box(b,"#9d604c",X,Y-7,1,7)}
+ const rx=W*.5,ry=H-25;for(let j=-7;j<=7;j++){const half=Math.round(34*Math.sqrt(1-j*j/56));box(b,Math.abs(j)>4?"#a8325f":"#d9648f",rx-half,ry+j,half*2,1)}
+ // lamp on a cabinet
+ const lx=x+ww-14,top=sy+3,bot=Math.max(fy+8,top+14),mid=top+3+((bot-top-5)/2|0);
+ for(let j=-15;j<=15;j++){const half=Math.round(Math.sqrt(225-j*j));box(b,"#ffd86724",lx+1-half,sy-10+j,half*2,1)}
+ box(b,C.o,lx-13,top,28,bot-top);box(b,C.w,lx-12,top+1,26,2);box(b,"#d9809f",lx-11,top+4,24,bot-top-6);box(b,C.o,lx-11,mid,24,1);
+ box(b,C.y,lx-1,(top+4+mid)/2-1,4,2);box(b,C.y,lx-1,(mid+bot-2)/2,4,2);box(b,C.o,lx-12,bot,3,3);box(b,C.o,lx+11,bot,3,3);
+ for(let j=0;j<8;j++){const half=4+(j/2|0);box(b,C.y,lx+1-half,sy-14+j,half*2,1)}
+ box(b,C.o,lx,sy-6,2,7);box(b,C.o,lx-4,sy+1,10,2)}
+function place(){const kx=innerWidth/W,ky=innerHeight/H;Object.assign($("cathit").style,{left:(W*.5-14|0)*kx+"px",top:(H-48)*ky+"px",width:28*kx+"px",height:26*ky+"px"})}
+function flags(){for(let X=0,i=0;X<W;X+=12,i++){const y=(win.y-16+Math.sin(X/W*3.14)*6)|0;box(g,C.o,X,y,12,1);for(let j=0;j<5;j++)box(g,i%2?"#ff8fbc":"#ffd867",X+1+j,y+1+j,10-2*j,1)}}
+function frame(t){const{x,y,w,h}=win;g.drawImage(back,0,0);
+ if(--wait<0){boom(room,x+14+Math.random()*(w-28),y+14+Math.random()*h*.4,28);wait=count()<3?90:22}
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();room=step2(room,g);g.restore();
+ box(g,C.w,x+w/2-1,y,3,h);box(g,C.w,x,y+h/2,w,2);
+ for(let j=0;j<h;j++){const cw=Math.round(j<h*.6?13-j/(h*.6)*9:4+(j-h*.6)/(h*.4)*7);box(g,"#ff8fbc",x-6,y+j,cw,1);box(g,"#ff8fbc",x+w+6-cw,y+j,cw,1)}
+ box(g,C.y,x-6,y+h*.6,11,3);box(g,C.y,x+w-5,y+h*.6,11,3);flags();
+ const happy=Date.now()<purrUntil;pix(g,happy?ART.happy:ART.cat,(W*.5-14|0)+(happy?Math.floor(t/60)%2:0),H-48+(Math.floor(t/600)%2),2);
+ sk.clearRect(0,0,110,90);sparks=step2(sparks,sk);requestAnimationFrame(frame)}
+addEventListener("resize",()=>{build();place()});build();place();requestAnimationFrame(frame);
+
+$("go").onclick=()=>{$("boot").hidden=true;[523,784,1046].forEach((f,i)=>beep(f,.09,i*.09));toast("tap an icon. start with chat!")};
+const start=d=>(d.done||[]).forEach(complete);
+window.claude?.hot?.snapshot(()=>({done:Object.keys(done).filter(k=>done[k])}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
